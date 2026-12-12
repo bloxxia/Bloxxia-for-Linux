@@ -16,7 +16,7 @@ if [ ! -d "$HOME/.bloxxiawine" ]; then
     echo "Removing host filesystem access..."
     rm -f "$HOME/.bloxxiawine/dosdevices/z:"
 
-    for dir in "Desktop" "Documents" "Downloads" "Music" "Pictures" "Videos"; do
+    for dir in "Desktop" "Documents" "Downloads" "Music" "Pictures" "Videos" "Templates"; do
         TARGET_DIR="$HOME/.bloxxiawine/drive_c/users/$USER/$dir"
         if [ -L "$TARGET_DIR" ]; then
             rm -f "$TARGET_DIR"
@@ -27,9 +27,9 @@ if [ ! -d "$HOME/.bloxxiawine" ]; then
     echo "Configuring OpenGL renderer..."
     wine reg add "HKEY_CURRENT_USER\Software\Wine\Direct3D" /v "renderer" /t REG_SZ /d "gl" /f
     wine reg add "HKEY_CURRENT_USER\Software\Wine\DllOverrides" /v "d3d9" /t REG_SZ /d "builtin" /f
-    wine reg add "HKEY_CURRENT_USER\Software\Wine\DllOverrides" /v "d3d10core" /t REG_SZ /d "builtin" /f
-    wine reg add "HKEY_CURRENT_USER\Software\Wine\DllOverrides" /v "d3d11" /t REG_SZ /d "builtin" /f
-    wine reg add "HKEY_CURRENT_USER\Software\Wine\DllOverrides" /v "dxgi" /t REG_SZ /d "builtin" /f
+    wine reg add "HKEY_CURRENT_USER\Software\Wine\DllOverrides" /v "d3d10core" /t REG_SZ /d "" /f
+    wine reg add "HKEY_CURRENT_USER\Software\Wine\DllOverrides" /v "d3d11" /t REG_SZ /d "" /f
+    wine reg add "HKEY_CURRENT_USER\Software\Wine\DllOverrides" /v "dxgi" /t REG_SZ /d "" /f
     wineserver -w
 fi
 

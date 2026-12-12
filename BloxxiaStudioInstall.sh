@@ -21,7 +21,7 @@ if [ ! -d "$HOME/.bloxxiawine" ]; then
     echo "Removing host filesystem access..."
     rm -f "$HOME/.bloxxiawine/dosdevices/z:"
 
-    for dir in "Desktop" "Documents" "Downloads" "Music" "Pictures" "Videos"; do
+    for dir in "Desktop" "Documents" "Downloads" "Music" "Pictures" "Videos" "Templates"; do
         TARGET_DIR="$HOME/.bloxxiawine/drive_c/users/$USER/$dir"
         if [ -L "$TARGET_DIR" ]; then
             rm -f "$TARGET_DIR"
@@ -32,9 +32,9 @@ if [ ! -d "$HOME/.bloxxiawine" ]; then
     echo "Configuring OpenGL renderer..."
     wine reg add "HKEY_CURRENT_USER\Software\Wine\Direct3D" /v "renderer" /t REG_SZ /d "gl" /f
     wine reg add "HKEY_CURRENT_USER\Software\Wine\DllOverrides" /v "d3d9" /t REG_SZ /d "builtin" /f
-    wine reg add "HKEY_CURRENT_USER\Software\Wine\DllOverrides" /v "d3d10core" /t REG_SZ /d "builtin" /f
-    wine reg add "HKEY_CURRENT_USER\Software\Wine\DllOverrides" /v "d3d11" /t REG_SZ /d "builtin" /f
-    wine reg add "HKEY_CURRENT_USER\Software\Wine\DllOverrides" /v "dxgi" /t REG_SZ /d "builtin" /f
+    wine reg add "HKEY_CURRENT_USER\Software\Wine\DllOverrides" /v "d3d10core" /t REG_SZ /d "" /f
+    wine reg add "HKEY_CURRENT_USER\Software\Wine\DllOverrides" /v "d3d11" /t REG_SZ /d "" /f
+    wine reg add "HKEY_CURRENT_USER\Software\Wine\DllOverrides" /v "dxgi" /t REG_SZ /d "" /f
     wineserver -w
 fi
 
@@ -62,14 +62,26 @@ DESKTOP_WIN_PATH="${WIN_PATH//\\/\\\\}"
 DESKTOP_DIR="$(xdg-user-dir DESKTOP 2>/dev/null || echo "$HOME/Desktop")"
 
 mkdir -p "$HOME/.local/share/icons"
-curl -fsL "https://www.bloxxia.de/img/bloxxia_logo.png" -o "$HOME/.local/share/icons/bloxxiastudio.png" || true
+ICON_PATH="$HOME/.local/share/icons/bloxxiastudio.png"
 
-if [ -f "$HOME/.local/share/icons/bloxxiastudio.png" ]; then
-    if command -v convert >/dev/null 2>&1; then
-        convert "$HOME/.local/share/icons/bloxxiastudio.png" -background none -gravity center -extent 1024x1024 "$HOME/.local/share/icons/bloxxiastudio.png" 2>/dev/null || true
-    elif command -v python3 >/dev/null 2>&1; then
-        python3 -c 'from PIL import Image; p="'"$HOME"'/.local/share/icons/bloxxiastudio.png"; im=Image.open(p).convert("RGBA"); bg=Image.new("RGBA",(1024,1024),(0,0,0,0)); bg.paste(im,((1024-im.width)//2,(1024-im.height)//2)); bg.save(p)' 2>/dev/null || true
+TMP_DIR=$(mktemp -d /tmp/bloxxia-icon-XXXXXX)
+7z e -y "$STUDIO_EXE" ".rsrc/ICON/*" -o"$TMP_DIR" >/dev/null 2>&1 || true
+BEST_ICO=$(ls -S "$TMP_DIR"/* 2>/dev/null | head -n 1)
+if [ -n "$BEST_ICO" ]; then
+    if command -v magick >/dev/null 2>&1; then
+        magick "$BEST_ICO" -thumbnail 256x256 "$ICON_PATH" 2>/dev/null || true
+    elif command -v convert >/dev/null 2>&1; then
+        convert "$BEST_ICO" -thumbnail 256x256 "$ICON_PATH" 2>/dev/null || true
+    else
+        cp -f "$BEST_ICO" "$ICON_PATH"
     fi
+fi
+rm -rf "$TMP_DIR"
+
+if [ -f "$ICON_PATH" ]; then
+    ICON_LINE="Icon=$ICON_PATH"
+else
+    ICON_LINE="Icon=wine"
 fi
 
 mkdir -p "$HOME/.local/bin"
@@ -86,7 +98,7 @@ cat <<EOF > "$HOME/.local/share/applications/bloxxiastudio.desktop"
 [Desktop Entry]
 Name=Bloxxia Studio
 Exec=env WINEPREFIX="$HOME/.bloxxiawine" wine "$DESKTOP_WIN_PATH"
-Icon=$HOME/.local/share/icons/bloxxiastudio.png
+$ICON_LINE
 Type=Application
 Terminal=false
 Categories=Development;
@@ -95,6 +107,9 @@ EOF
 if [ -d "$DESKTOP_DIR" ]; then
     cp "$HOME/.local/share/applications/bloxxiastudio.desktop" "$DESKTOP_DIR/Bloxxia Studio.desktop"
     chmod +x "$DESKTOP_DIR/Bloxxia Studio.desktop"
+    if command -v gio >/dev/null 2>&1; then
+        gio set "$DESKTOP_DIR/Bloxxia Studio.desktop" metadata::trusted true 2>/dev/null || true
+    fi
 fi
 
 cat <<EOF > "$HOME/.local/bin/bloxxiastudio-uninstall"
@@ -132,7 +147,7 @@ cat <<EOF > "$HOME/.local/share/applications/bloxxiastudio-uninstall.desktop"
 [Desktop Entry]
 Name=Uninstall Bloxxia Studio
 Exec=$HOME/.local/bin/bloxxiastudio-uninstall
-Icon=$HOME/.local/share/icons/bloxxiastudio.png
+$ICON_LINE
 Type=Application
 Terminal=true
 Categories=Development;

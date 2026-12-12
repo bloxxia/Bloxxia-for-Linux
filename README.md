@@ -9,7 +9,8 @@ Before running the scripts, make sure you have the following dependencies instal
 * **Wine** (`wine`)
 * **cURL** (`curl`)
 * **p7zip** (`p7zip-full` / `p7zip`) — *Required for Bloxxia Studio*
-* **ImageMagick** (`imagemagick`) or **Python 3 + Pillow** (`python3-pil`) — *Optional, used to resize the Studio icon*
+* **ImageMagick** (`imagemagick`) — *Optional, used to convert/resize the extracted Studio icon*
+* **On minimal/WM-only distros like Arch or Void, make sure you have xdg-utils.**
 
 ---
 
