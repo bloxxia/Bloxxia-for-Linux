@@ -29,13 +29,37 @@ if [ ! -d "$HOME/.bloxxiawine" ]; then
         mkdir -p "$TARGET_DIR"
     done
 
-    echo "Configuring OpenGL renderer..."
+        echo ""
+echo "=========================================="
+echo "Select Graphics Renderer:"
+echo "1) Vulkan (DXVK) - Recommended for modern GPUs"
+echo "2) OpenGL (WineD3D) - Recommended for older GPUs (e.g. Intel HD 2000/3000/4000)"
+echo "=========================================="
+read -p "Enter choice [1 or 2] (default: 1): " RENDERER_CHOICE < /dev/tty
+RENDERER_CHOICE=${RENDERER_CHOICE:-1}
+
+if [ "$RENDERER_CHOICE" = "2" ]; then
+    echo "Configuring OpenGL (WineD3D) renderer..."
     wine reg add "HKEY_CURRENT_USER\Software\Wine\Direct3D" /v "renderer" /t REG_SZ /d "gl" /f
     wine reg add "HKEY_CURRENT_USER\Software\Wine\DllOverrides" /v "d3d9" /t REG_SZ /d "builtin" /f
     wine reg add "HKEY_CURRENT_USER\Software\Wine\DllOverrides" /v "d3d10core" /t REG_SZ /d "" /f
     wine reg add "HKEY_CURRENT_USER\Software\Wine\DllOverrides" /v "d3d11" /t REG_SZ /d "" /f
     wine reg add "HKEY_CURRENT_USER\Software\Wine\DllOverrides" /v "dxgi" /t REG_SZ /d "" /f
-    wineserver -w
+else
+    echo "Downloading and installing DXVK (Vulkan)..."
+    TMP_DXVK=$(mktemp -d /tmp/bloxxia-dxvk-XXXXXX)
+    curl -fL --progress-bar "https://github.com/doitsujin/dxvk/releases/download/v1.10.3/dxvk-1.10.3.tar.gz" -o "$TMP_DXVK/dxvk.tar.gz"
+    tar -xzf "$TMP_DXVK/dxvk.tar.gz" -C "$TMP_DXVK" --strip-components=1
+
+    cp -f "$TMP_DXVK/x64/"*.dll "$HOME/.bloxxiawine/drive_c/windows/system32/"
+    cp -f "$TMP_DXVK/x32/"*.dll "$HOME/.bloxxiawine/drive_c/windows/syswow64/"
+    rm -rf "$TMP_DXVK"
+
+    for dll in d3d8 d3d9 d3d10core d3d11 dxgi; do
+        wine reg add "HKEY_CURRENT_USER\Software\Wine\DllOverrides" /v "$dll" /t REG_SZ /d "native,builtin" /f
+    done
+fi
+wineserver -w
 fi
 
 echo "Downloading 2021Studio.7z..."
