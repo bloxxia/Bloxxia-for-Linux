@@ -24,7 +24,7 @@ if [ ! -d "$HOME/.bloxxiawine" ]; then
         mkdir -p "$TARGET_DIR"
     done
 
-        echo ""
+    echo ""
 echo "=========================================="
 echo "Select Graphics Renderer:"
 echo "1) Vulkan (DXVK) - Recommended for modern GPUs"
@@ -68,7 +68,7 @@ mkdir -p "$HOME/.local/share/applications"
 cat <<EOF > "$HOME/.local/share/applications/bloxxiaclient.desktop"
 [Desktop Entry]
 Name=Bloxxia Client
-Exec=env WINEPREFIX="$HOME/.bloxxiawine" wine "C:\\\\users\\\\$USER\\\\Documents\\\\BloxxiaLauncher.exe" %u
+Exec=env WINEPREFIX="$HOME/.bloxxiawine" wine "$HOME/.bloxxiawine/drive_c/users/$USER/Documents/BloxxiaLauncher.exe" %u 
 Type=Application
 Terminal=false
 MimeType=x-scheme-handler/bloxxiaclient;
@@ -79,7 +79,7 @@ xdg-mime default bloxxiaclient.desktop x-scheme-handler/bloxxiaclient
 update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
 
 echo "Launching BloxxiaLauncher.exe..."
-wine "C:\\users\\$USER\\Documents\\BloxxiaLauncher.exe" &
+wine "$HOME/.bloxxiawine/drive_c/users/$USER/Documents/BloxxiaLauncher.exe" &
 
 mkdir -p "$HOME/.local/bin"
 
@@ -108,6 +108,7 @@ if [ ! -f "$HOME/.bloxxiawine/drive_c/users/$USER/Documents/2021Studio.7z" ] && 
     rm -rf "$HOME/.bloxxiawine"
 else
     rm -f "$HOME/.bloxxiawine/drive_c/users/$USER/Documents/BloxxiaLauncher.exe"
+    rm -rf "$HOME/.bloxxiawine/drive_c/users/$USER/AppData/Local/Bloxxia"
 fi
 
 rm -f "$HOME/.local/bin/bloxxia-uninstall"

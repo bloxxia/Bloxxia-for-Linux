@@ -29,7 +29,7 @@ if [ ! -d "$HOME/.bloxxiawine" ]; then
         mkdir -p "$TARGET_DIR"
     done
 
-        echo ""
+    echo ""
 echo "=========================================="
 echo "Select Graphics Renderer:"
 echo "1) Vulkan (DXVK) - Recommended for modern GPUs"
@@ -79,10 +79,6 @@ if [ -z "$STUDIO_EXE" ]; then
     exit 1
 fi
 
-REL_PATH="${STUDIO_EXE#$HOME/.bloxxiawine/drive_c/}"
-WIN_PATH="C:\\${REL_PATH//\//\\}"
-DESKTOP_WIN_PATH="${WIN_PATH//\\/\\\\}"
-
 DESKTOP_DIR="$(xdg-user-dir DESKTOP 2>/dev/null || echo "$HOME/Desktop")"
 
 mkdir -p "$HOME/.local/share/icons"
@@ -112,7 +108,7 @@ mkdir -p "$HOME/.local/bin"
 
 cat <<EOF > "$HOME/.local/bin/bloxxiastudio"
 #!/bin/bash
-env WINEPREFIX="$HOME/.bloxxiawine" wine "$WIN_PATH" "\$@"
+env WINEPREFIX="$HOME/.bloxxiawine" wine "$STUDIO_EXE" "\$@"
 EOF
 chmod +x "$HOME/.local/bin/bloxxiastudio"
 
@@ -121,7 +117,7 @@ mkdir -p "$HOME/.local/share/applications"
 cat <<EOF > "$HOME/.local/share/applications/bloxxiastudio.desktop"
 [Desktop Entry]
 Name=Bloxxia Studio
-Exec=env WINEPREFIX="$HOME/.bloxxiawine" wine "$DESKTOP_WIN_PATH"
+Exec=env WINEPREFIX="$HOME/.bloxxiawine" wine "$STUDIO_EXE"
 $ICON_LINE
 Type=Application
 Terminal=false
